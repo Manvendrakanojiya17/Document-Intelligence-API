@@ -1,0 +1,27 @@
+import torch
+from django.apps import AppConfig
+from transformers import DonutProcessor, VisionEncoderDecoderModel
+
+
+class DonutAIConfig(AppConfig):
+        default_auto_field = 'django.db.models.BigAutoField'
+        name = 'donutAI'
+
+        processor = None
+        model = None
+        device = None
+
+        def ready(self):
+
+                DonutAIConfig.device = "cuda" if torch.cuda.is_available() else "cpu"
+
+                print(f"--- Loading Donut Model on {DonutAIConfig.device} ---")
+
+                DonutAIConfig.processor = DonutProcessor.from_pretrained(
+                        "naver-clova-ix/donut-base-finetuned-cord-v2"
+                )
+                DonutAIConfig.model = VisionEncoderDecoderModel.from_pretrained(
+                        "naver-clova-ix/donut-base-finetuned-cord-v2"
+                ).to(DonutAIConfig.device)
+
+                print("--- Donut Model Loaded Successfully ---")
